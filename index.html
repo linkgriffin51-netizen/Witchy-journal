@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Grimoire">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
+<link rel="icon" href="icons/icon-192.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
@@ -696,7 +696,21 @@ else {
 }
 $("new-entry").onclick = () => openEditor(null);
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ---------------- Updates: check whenever you come back, refresh by itself ---------------- */
+if ("serviceWorker" in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let pendingReload = false;
+  const reloadSoon = () => { if (current) { pendingReload = true; return; } location.reload(); };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) reloadSoon(); });
+  navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
+    const check = () => reg.update().catch(()=>{});
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+    setInterval(check, 30*60*1000);
+  }).catch(()=>{});
+  // if an update arrived while you were writing, refresh once you close the page
+  const origClose = closeEditor;
+  $("ed-back").onclick = $("ed-done").onclick = () => { origClose(); if (pendingReload) location.reload(); };
+}
 })();
 </script>
 </body>
