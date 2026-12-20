@@ -67,7 +67,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 #stars{position:fixed;inset:0;z-index:1;pointer-events:none}
 #crystals{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .crystal{position:absolute;will-change:transform;filter:drop-shadow(0 12px 30px oklch(0.17 0.05 285 / .6))}
-.crystal svg{display:block;width:100%;height:auto}
+.crystal img{display:block;width:100%;height:auto}
 
 /* ---------- Layout ---------- */
 main{
@@ -427,30 +427,15 @@ const CANDLE = `
 document.querySelectorAll("[data-candle]").forEach((s,i) => s.innerHTML = CANDLE.replace(/id="(wax|fl)"/g,`id="$1${i}"`).replace(/url\(#(wax|fl)\)/g,`url(#$1${i})`));
 
 /* ---------------- Crystals that move with scroll ---------------- */
-function crystalSVG(i, hueA, hueB){
-  const shapes = [
-    // tall point
-    `<path d="M50 4 72 40 62 156 38 156 28 40Z" fill="url(#g${i})"/><path d="M50 4 50 156M28 40 50 58 72 40M38 156 50 58 62 156" stroke="rgb(255 255 255 / .35)" stroke-width="1" fill="none"/><path d="M50 4 28 40 50 58Z" fill="rgb(255 255 255 / .28)"/>`,
-    // cluster
-    `<path d="M30 160 20 70 36 34 50 70 44 160Z" fill="url(#g${i})"/><path d="M48 160 52 52 68 14 84 52 80 160Z" fill="url(#g${i})"/><path d="M70 160 82 90 94 74 98 96 92 160Z" fill="url(#g${i})" opacity=".85"/><path d="M68 14 68 160M52 52 68 70 84 52M36 34 36 160M20 70 36 84 50 70" stroke="rgb(255 255 255 / .32)" stroke-width="1" fill="none"/><path d="M68 14 52 52 68 70Z" fill="rgb(255 255 255 / .3)"/>`,
-    // double terminated
-    `<path d="M50 6 70 40 70 120 50 154 30 120 30 40Z" fill="url(#g${i})"/><path d="M50 6 50 154M30 40 50 56 70 40M30 120 50 104 70 120" stroke="rgb(255 255 255 / .35)" stroke-width="1" fill="none"/><path d="M50 6 30 40 50 56Z" fill="rgb(255 255 255 / .3)"/>`,
-    // shard
-    `<path d="M40 10 76 60 58 158 26 120Z" fill="url(#g${i})"/><path d="M40 10 52 80 58 158M26 120 52 80 76 60" stroke="rgb(255 255 255 / .32)" stroke-width="1" fill="none"/><path d="M40 10 52 80 26 120Z" fill="rgb(255 255 255 / .18)"/>`
-  ];
-  return `<svg viewBox="0 0 100 164"><defs><linearGradient id="g${i}" x1="0" y1="0" x2=".6" y2="1">
-    <stop offset="0" stop-color="oklch(0.92 0.05 ${hueA} / .95)"/>
-    <stop offset=".5" stop-color="oklch(0.70 0.12 ${hueB} / .75)"/>
-    <stop offset="1" stop-color="oklch(0.42 0.14 ${hueB} / .55)"/></linearGradient></defs>${shapes[i%shapes.length]}</svg>`;
-}
+const IMG = {selenite:"crystals/selenite.webp", tiger:"crystals/tigers-eye.webp", citrine:"crystals/citrine.webp", aqua:"crystals/aquamarine.webp"};
 const CRYS = [
-  {x:-6, y:14, w:84, depth:.55, rot:-18, shape:0, a:230, b:285, blur:0},
-  {x:78, y:30, w:110, depth:.9,  rot:12,  shape:1, a:300, b:290, blur:0},
-  {x:-4, y:62, w:120, depth:1.2, rot:8,   shape:1, a:230, b:250, blur:1.5},
-  {x:82, y:78, w:70,  depth:.35, rot:-24, shape:2, a:320, b:300, blur:0},
-  {x:40, y:105,w:60,  depth:.25, rot:30,  shape:3, a:230, b:285, blur:2.5},
-  {x:70, y:130,w:96,  depth:.7,  rot:-6,  shape:0, a:280, b:300, blur:0},
-  {x:8,  y:150,w:76,  depth:.45, rot:20,  shape:2, a:230, b:270, blur:1}
+  {x:-4, y:12, w:78,  depth:.55, rot:-14, img:"selenite", blur:0},
+  {x:80, y:38, w:88,  depth:.9,  rot:10,  img:"aqua",     blur:0},
+  {x:-6, y:60, w:104, depth:1.2, rot:6,   img:"citrine",  blur:1.5},
+  {x:82, y:78, w:58,  depth:.35, rot:-20, img:"tiger",    blur:0},
+  {x:42, y:104,w:52,  depth:.25, rot:24,  img:"aqua",     blur:2.5},
+  {x:70, y:128,w:84,  depth:.7,  rot:-6,  img:"selenite", blur:0},
+  {x:6,  y:150,w:70,  depth:.45, rot:16,  img:"tiger",    blur:1}
 ];
 const layer = $("crystals");
 const els = CRYS.map((c,i)=>{
@@ -458,8 +443,8 @@ const els = CRYS.map((c,i)=>{
   d.className = "crystal";
   d.style.width = c.w+"px"; d.style.left = c.x+"vw"; d.style.top = c.y+"svh";
   if (c.blur) d.style.filter = `blur(${c.blur}px) drop-shadow(0 12px 30px oklch(0.17 0.05 285 / .6))`;
-  d.style.opacity = c.blur ? .5 : .72;
-  d.innerHTML = crystalSVG(c.shape, c.a, c.b);
+  d.style.opacity = c.blur ? .55 : .85;
+  const im = new Image(); im.src = IMG[c.img]; im.alt = ""; im.decoding = "async"; d.appendChild(im);
   layer.appendChild(d); return d;
 });
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
