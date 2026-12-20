@@ -1,15 +1,28 @@
 {
-  "name": "Grimoire",
-  "short_name": "Grimoire",
-  "description": "A private, candle-lit journal.",
+  "name": "Aero Journal",
+  "short_name": "Aero Journal",
+  "description": "A private, sunlit glass journal.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#10112B",
-  "theme_color": "#10112B",
+  "background_color": "#3f8fe8",
+  "theme_color": "#1f6fe0",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
